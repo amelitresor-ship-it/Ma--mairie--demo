@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1e3a8a">
+<title>Ma Mairie</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+body { background: #f0f0f0; overflow-x: hidden; }
+.app { max-width: 100%; margin: 0 auto; background: white; min-height: 100vh; position: relative; }
+.header { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); color: white; padding: 30px 20px 40px; text-align: center; border-radius: 0 0 30px 30px; box-shadow: 0 4px 20px rgba(30,58,138,0.3); }
+.logo { font-size: 60px; margin-bottom: 10px; }
+.title { font-size: 28px; font-weight: bold; }
+.subtitle { font-size: 14px; opacity: 0.9; margin-top: 5px; }
+.user-bar { background: white; margin: -20px 20px 20px; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 15px; }
+.user-avatar { width: 50px; height: 50px; background: #e0e7ff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+.user-info { flex: 1; }
+.welcome { font-size: 13px; color: #6b7280; }
+.user-name { font-size: 18px; font-weight: bold; color: #1f2937; }
+.alert { background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%); color: white; padding: 15px 20px; margin: 0 20px 20px; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-weight: 600; box-shadow: 0 4px 12px rgba(245,158,11,0.3); }
+.alert.urgent { background: linear-gradient(90deg, #dc2626 0%, #b91c1c 100%); box-shadow: 0 4px 12px rgba(220,38,38,0.3); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 0 20px 20px; }
+.card { background: white; border-radius: 20px; padding: 25px 15px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.08); border: 2px solid transparent; transition: all 0.3s; cursor: pointer; }
+.card:active { transform: scale(0.95); border-color: #3b82f6; }
+.card-icon { width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 12px; }
+.blue .card-icon { background: #dbeafe; }
+.green .card-icon { background: #d1fae5; }
+.orange .card-icon { background: #fed7aa; }
+.purple .card-icon { background: #f3e8ff; }
+.red .card-icon { background: #fee2e2; }
+.teal .card-icon { background: #ccfbf1; }
+.card-title { font-weight: bold; color: #1f2937; font-size: 15px; }
+.card-desc { font-size: 12px; color: #6b7280; margin-top: 5px; }
+.section { padding: 0 20px 20px; }
+.section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+.section-title { font-size: 18px; font-weight: bold; color: #1f2937; }
+.see-all { color: #3b82f6; font-size: 14px; font-weight: 500; }
+.item { background: white; border-radius: 16px; padding: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); cursor: pointer; transition: all 0.2s; }
+.item:active { background: #f9fafb; }
+.item-icon { width: 48px; height: 48px; border-radius: 12px; background: #eff6ff; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+.item-icon.success { background: #d1fae5; }
+.item-icon.pending { background: #fef3c7; }
+.item-text { flex: 1; }
+.item-title { font-weight: 600; color: #1f2937; font-size: 15px; }
+.item-sub { font-size: 13px; color: #6b7280; margin-top: 3px; }
+.status { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+.status.ready { background: #d1fae5; color: #065f46; }
+.status.waiting { background: #fef3c7; color: #92400e; }
+.status.progress { background: #dbeafe; color: #1e40af; }
+.fab { position: fixed; bottom: 100px; right: 20px; width: 60px; height: 60px; background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 28px; box-shadow: 0 4px 20px rgba(30,58,138,0.4); cursor: pointer; z-index: 100; }
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; justify-content: space-around; padding: 12px 0 20px; box-shadow: 0 -4px 20px rgba(0,0,0,0.08); border-top: 1px solid #f3f4f6; z-index: 1000; }
+.nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 20px; cursor: pointer; color: #9ca3af; transition: all 0.2s; border: none; background: none; font-size: 11px; }
+.nav-item.active { color: #1e3a8a; }
+.nav-icon { font-size: 24px; }
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: flex-end; justify-content: center; backdrop-filter: blur(4px); }
+.modal.active { display: flex; }
+.modal-content { background: white; width: 100%; max-height: 85vh; border-radius: 30px 30px 0 0; padding: 25px; overflow-y: auto; animation: slideUp 0.3s ease-out; }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+.modal-title { font-size: 22px; font-weight: bold; color: #1f2937; }
+.close-btn { width: 40px; height: 40px; border-radius: 50%; background: #f3f4f6; border: none; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.form-group { margin-bottom: 20px; }
+.form-label { display: block; margin-bottom: 8px; font-weight: 600; color: #374151; font-size: 14px; }
+.form-input, .form-select { width: 100%; padding: 16px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 16px; transition: all 0.2s; }
+.form-input:focus, .form-select:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+.btn-primary { width: 100%; padding: 18px; background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(30,58,138,0.3); }
+.btn-primary:active { transform: translateY(2px); }
+.success-box { text-align: center; padding: 30px; }
+.success-icon { width: 80px; height: 80px; background: #10b981; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 20px; color: white; }
+.success-title { font-size: 22px; font-weight: bold; color: #1f2937; margin-bottom: 10px; }
+.success-text { color: #6b7280; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+<div class="app">
+<div class="header">
+<div class="logo">🏛️</div>
+<div class="title">Ma Mairie</div>
+<div class="subtitle">Votre administration en un clic</div>
+</div>
+
+<div class="user-bar">
+<div class="user-avatar">👤</div>
+<div class="user-info">
+<div class="welcome">Bienvenue,</div>
+<div class="user-name">Jean Dupont</div>
+</div>
+</div>
+
+<div class="alert urgent" onclick="showAlert()">
+<span>🚨</span>
+<span>Travaux urgents : Rue principale fermée ce week-end</span>
+</div>
+
+<div class="grid">
+<div class="card blue" onclick="openModal('actes')">
+<div class="card-icon">📄</div>
+<div class="card-title">Actes civils</div>
+<div class="card-desc">Naissance, mariage, décès</div>
+</div>
+<div class="card green" onclick="openModal('paiement')">
+<div class="card-icon">💳</div>
+<div class="card-title">Paiements</div>
+<div class="card-desc">Taxes, amendes, factures</div>
+</div>
+<div class="card orange" onclick="openModal('rdv')">
+<div class="card-icon">📅</div>
+<div class="card-title">Rendez-vous</div>
+<div class="card-desc">Mairie, état civil</div>
+</div>
+<div class="card purple" onclick="openModal('signalement')">
+<div class="card-icon">📍</div>
+<div class="card-title">Signalement</div>
+<div class="card-desc">Propreté, voirie</div>
+</div>
+<div class="card red" onclick="openModal('passeport')">
+<div class="card-icon">🛂</div>
+<div class="card-title">Passeport/CNI</div>
+<div class="card-desc">Titres sécurisés</div>
+</div>
+<div class="card teal" onclick="openModal('famille')">
+<div class="card-icon">👨‍👩‍👧‍👦</div>
+<div class="card-title">Famille</div>
+<div class="card-desc">Scolaire, petite enfance</div>
+</div>
+</div>
+
+<div class="section">
+<div class="section-header">
+<div class="section-title">Mes demandes récentes</div>
+<div class="see-all">Voir tout</div>
+</div>
+
+<div class="item" onclick="showDetail('naissance')">
+<div class="item-icon success">👶</div>
+<div class="item-text">
+<div class="item-title">Acte de naissance</div>
+<div class="item-sub">Demande #2024-0892 • Il y a 2 jours</div>
+</div>
+<div class="status ready">Prêt</div>
+</div>
+
+<div class="item" onclick="showDetail('stationnement')">
+<div class="item-icon pending">🚗</div>
+<div class="item-text">
+<div class="item-title">Carte stationnement</div>
+<div class="item-sub">Renouvellement 2024 • Il y a 5 jours</div>
+</div>
+<div class="status waiting">En cours</div>
+</div>
+
+<div class="item" onclick="showDetail('passeport')">
+<div class="item-icon pending">🛂</div>
+<div class="item-text">
+<div class="item-title">Passeport biométrique</div>
+<div class="item-sub">RDV confirmé • 22 mars 14h30</div>
+</div>
+<div class="status progress">RDV confirmé</div>
+</div>
+</div>
+
+<div class="fab" onclick="openModal('nouveau')">+</div>
+
+<div class="bottom-nav">
+<button class="nav-item active" onclick="switchTab(this, 'home')">
+<span class="nav-icon">🏠</span>
+<span>Accueil</span>
+</button>
+<button class="nav-item" onclick="switchTab(this, 'services')">
+<span class="nav-icon">📝</span>
+<span>Services</span>
+</button>
+<button class="nav-item" onclick="switchTab(this, 'messages')">
+<span class="nav-icon">💬</span>
+<span>Messages</span>
+</button>
+<button class="nav-item" onclick="switchTab(this, 'profil')">
+<span class="nav-icon">👤</span>
+<span>Profil</span>
+</button>
+</div>
+</div>
+
+<div class="modal" id="modal">
+<div class="modal-content">
+<div class="modal-header">
+<h2 class="modal-title" id="modalTitle">Service</h2>
+<button class="close-btn" onclick="closeModal()">✕</button>
+</div>
+<div id="modalBody"></div>
+</div>
+</div>
+
+<script>
+const content = {
+actes: {
+title: '📄 Demande d\'acte d\'état civil',
+html: '<div class="form-group"><label class="form-label">Type d\'acte</label><select class="form-select"><option>Acte de naissance</option><option>Acte de mariage</option><option>Acte de décès</option></select></div><div class="form-group"><label class="form-label">Nom de naissance</label><input type="text" class="form-input" value="DUPONT"></div><div class="form-group"><label class="form-label">Prénom(s)</label><input type="text" class="form-input" value="Jean Marie"></div><div class="form-group"><label class="form-label">Date de naissance</label><input type="date" class="form-input" value="1985-03-15"></div><div style="background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:15px;margin-bottom:20px"><div style="font-weight:600;color:#166534;margin-bottom:5px">💡 Information</div><div style="font-size:14px;color:#166534">Coût : 2,50€ par copie. Livraison en mairie gratuite.</div></div><button class="btn-primary" onclick="showSuccess(\'Demande envoyée !\', \'Votre demande d\\\'acte a été enregistrée. Vous recevrez une notification quand le document sera prêt.\')">Continuer vers le paiement (2,50€)</button>'
+},
+paiement: {
+title: '💳 Paiement en ligne',
+html: '<div style="background:#eff6ff;border-radius:12px;padding:20px;margin-bottom:20px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="font-weight:600">Taxe foncière 2024</span><span style="font-size:20px;font-weight:bold;color:#1e3a8a">850,00 €</span></div><div style="font-size:14px;color:#6b7280">Échéance : 15 avril 2024</div></div><div style="background:white;border:2px solid #e5e7eb;border-radius:12px;padding:16px;margin-bottom:12px;display:flex;align-items:center;gap:15px"><span style="font-size:32px">💳</span><div style="flex:1"><div style="font-weight:600">Carte bancaire</div><div style="font-size:13px;color:#6b7280">Visa, Mastercard, CB</div></div><span style="color:#10b981;font-weight:bold">✓</span></div><div class="form-group"><label class="form-label">Numéro de carte</label><input type="text" class="form-input" placeholder="1234 5678 9012 3456"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="form-group"><label class="form-label">Expiration</label><input type="text" class="form-input" placeholder="MM/AA"></div><div class="form-group"><label class="form-label">CVC</label><input type="text" class="form-input" placeholder="123"></div></div><button class="btn-primary" onclick="showSuccess(\'Paiement confirmé !\', \'Votre paiement de 850€ a été accepté. Un reçu vous a été envoyé par email.\')">Payer 850,00 €</button><div style="text-align:center;margin-top:15px;font-size:12px;color:#9ca3af">🔒 Paiement 100% sécurisé</div>'
+},
+rdv: {
+title: '📅 Prendre rendez-vous',
+html: '<div class="form-group"><label class="form-label">Service concerné</label><select class="form-select"><option>État civil (mariage, naissance...)</option><option>Passeport / CNI</option><option>Urbanisme (permis de construire)</option><option>CCAS (aide sociale)</option><option>Maire (entretien)</option></select></div><div class="form-group"><label class="form-label">Date souhaitée</label><input type="date" class="form-input" value="2024-03-25"></div><div class="form-group"><label class="form-label">Créneaux disponibles</label><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px"><button style="padding:12px;border:2px solid #e5e7eb;border-radius:8px;background:white;cursor:pointer" onclick="selectTime(this)">09:00</button><button style="padding:12px;border:2px solid #e5e7eb;border-radius:8px;background:white;cursor:pointer" onclick="selectTime(this)">09:30</button><button style="padding:12px;border:2px solid #e5e7eb;border-radius:8px;background:white;cursor:pointer" onclick="selectTime(this)">10:00</button><button style="padding:12px;border:2px solid #e5e7eb;border-radius:8px;background:white;cursor:pointer" onclick="selectTime(this)">14:00</button><button style="padding:12px;border:2px solid #e5e7eb;border-radius:8px;background:white;cursor:pointer" onclick="selectTime(this)">14:30</button><button style="padding:12px;border:2px solid #1e3a8a;border-radius:8px;background:#eff6ff;color:#1e3a8a;font-weight:600;cursor:pointer" onclick="selectTime(this)">15:00</button></div></div><div class="form-group"><label class="form-label">Motif du rendez-vous</label><textarea class="form-input" rows="3" placeholder="Décrivez brièvement votre demande..."></textarea></div><button class="btn-primary" onclick="showSuccess(\'Rendez-vous confirmé !\', \'Votre rendez-vous du 25 mars à 15h00 est confirmé. Un rappel vous sera envoyé la veille.\')">Confirmer le rendez-vous</button>'
+},
+signalement: {
+title: '📍 Nouveau signalement',
+html: '<div style="background:#f3f4f6;border-radius:12px;height:180px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;flex-direction:column;gap:10px"><span style="font-size:48px">🗺️</span><span style="color:#6b7280;font-size:14px">Carte interactive de la commune</span><button style="padding:10px 20px;background:#1e3a8a;color:white;border:none;border-radius:8px;cursor:pointer;font-size:14px">📍 Me localiser</button></div><div class="form-group"><label class="form-label">Type de problème</label><select class="form-select"><option>🕳️ Nid-de-poule / Voirie</option><option>💡 Éclairage défectueux</option><option>🗑️ Dépôt sauvage</option><option>🌳 Arbre dangereux</option><option>🚗 Véhicule abandonné</option><option>🎨 Tags / Affichage sauvage</option></select></div><div class="form-group"><label class="form-label">Adresse précise</label><input type="text" class="form-input" placeholder="Rue, lieu-dit..."></div><div class="form-group"><label class="form-label">Description</label><textarea class="form-input" rows="3" placeholder="Décrivez la situation..."></textarea></div><div style="border:2px dashed #e5e7eb;border-radius:12px;padding:25px;text-align:center;margin-bottom:20px;cursor:pointer"><span style="font-size:32px">📷</span><div style="margin-top:10px;color:#6b7280;font-size:14px">Ajouter une photo</div></div><button class="btn-primary" onclick="showSuccess(\'Signalement envoyé !\', \'Merci pour votre vigilance. Les services techniques ont été alertés et interviendront sous 48h.\')">Envoyer le signalement</button>'
+},
+passeport: {
+title: '🛂 Passeport / CNI',
+html: '<div style="background:linear-gradient(135deg,#1e3a8a 0%,#3b82f6 100%);color:white;padding:20px;border-radius:16px;margin-bottom:20px"><div style="font-size:20px;margin-bottom:8px">⚡ Service rapide</div><div style="opacity:0.9;font-size:14px;line-height:1.5">Votre mairie est équipée pour réaliser vos titres sécurisés avec rendez-vous sous 48h.</div></div><div class="form-group"><label class="form-label">Type de titre</label><select class="form-select"><option>Passeport biométrique (10 ans)</option><option>Passeport biométrique (5 ans - mineur)</option><option>Carte nationale d\'identité</option></select></div><div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:12px;padding:15px;margin-bottom:20px"><div style="font-weight:600;color:#92400e;margin-bottom:8px;font-size:14px">📋 Documents requis :</div><ul style="font-size:13px;color:#92400e;padding-left:20px;line-height:1.8;margin:0"><li>Justificatif de domicile (< 3 mois)</li><li>Ancien passeport ou CNI</li><li>Photo d\'identité (normes ICAO)</li><li>Taxe : 86€ (passeport 10 ans)</li></ul></div><button class="btn-primary" onclick="openModal(\'rdv\')">Prendre rendez-vous</button>'
+},
+famille: {
+title: '👨‍👩‍👧‍👦 Services Famille',
+html: '<div style="display:flex;flex-direction:column;gap:12px"><div style="background:white;border:2px solid #e5e7eb;border-radius:12px;padding:18px;display:flex;align-items:center;gap:15px;cursor:pointer" onclick="alert(\'🍽️ Inscription cantine scolaire 2024-2025\')"><span style="font-size:32px">🍽️</span><div style="flex:1"><div style="font-weight:600;color:#1f2937">Inscription cantine</div><div style="font-size:13px;color:#6b7280;margin-top:2px">Restauration scolaire</div></div><span style="color:#3b82f6;font-size:20px">›</span></div><div style="background:white;border:2px solid #e5e7eb;border-radius:12px;padding:18px;display:flex;align-items:center;gap:15px;cursor:pointer" onclick="alert(\'🎨 Accueil de loisirs - Mercredi et vacances\')"><span style="font-size:32px">🎨</span><div style="flex:1"><div style="font-weight:600;color:#1f2937">Accueil de loisirs</div><div style="font-size:13px;color:#6b7280;margin-top:2px">Mercredi et vacances</div></div><span style="color:#3b82f6;font-size:20px">›</span></div><div style="background:white;border:2px solid #e5e7eb;border-radius:12px;padding:18px;display:flex;align-items:center;gap:15px;cursor:pointer" onclick="alert(\'👶 Crèche municipale - Demande de place 0-3 ans\')"><span style="font-size:32px">👶</span><div style="flex:1"><div style="font-weight:600;color:#1f2937">Crèche municipale</div><div style="font-size:13px;color:#6b7280;margin-top:2px">Demande de place 0-3 ans</div></div><span style="color:#3b82f6;font-size:20px">›</span></div><div style="background:white;border:2px solid #e5e7eb;border-radius:12px;padding:18px;display:flex;align-items:center;gap:15px;cursor:pointer" onclick="alert(\'🤝 CCAS - Aides sociales, RSA, logement\')"><span style="font-size:32px">🤝</span><div style="flex:1"><div style="font-weight:600;color:#1f2937">CCAS - Aides sociales</div><div style="font-size:13px;color:#6b7280;margin-top:2px">RSA, aides au logement</div></div><span style="color:#3b82f6;font-size:20px">›</span></div></div>'
+},
+nouveau: {
+title: '➕ Nouvelle demande',
+html: '<div style="display:flex;flex-direction:column;gap:12px"><div style="background:white;border:2px solid #e5e7eb;border-radius:12px;padding:18px;display:flex;align-items:center;gap:15px;cursor:pointer" onclick="openModal(\'actes\')"><span style="font-size:32px">📄</span><div style="flex:1"><div style="font-weight:600;color:#1f2937">Acte d\'état civil</div><div style="font-size:13px;color:#6b7280;margin-top:2px">Naissance, mariage, décès</div></div><span style="color:#3b82f6;font-size:20px">›</span></div><div style="background:white;border:2px solid #e5e7eb;border-radius:12px;padding:18px;display:flex;align-items:center;gap:15px;cursor:pointer" onclick="openModal(\'paiement\')"><span style="font-size:32px">💳</span><div style="flex:1"><div style="font-weight:600;color:#1f2937">Paiement</div><div style="font-size:13px;color:#6b7280;margin-top:2px">Taxes, amendes, factures</div></div><span style="color:#3b82f6;font-size:20px">›</span></div><div style="background:white;border:2px solid #e5e7eb;border-radius:12px;padding:18px;display:flex;align-items:center;gap:15px;cursor:pointer" onclick="openModal(\'rdv\')"><span style="font-size:32px">📅</span><div style="flex:1"><div style="font-weight:600;color:#1f2937">Rendez-vous</div><div style="font-size:13px;color:#6b7280;margin-top:2px">Mairie, état civil, CCAS</div></div><span style="color:#3b82f6;font-size:20px">›</span></div><div style="background:white;border:2px solid #e5e7eb;border-radius:12px;padding:18px;display:flex;align-items:center;gap:15px;cursor:pointer" onclick="openModal(\'signalement\')"><span style="font-size:32px">📍</span><div style="flex:1"><div style="font-weight:600;color:#1f2937">Signalement</div><div style="font-size:13px;color:#6b7280;margin-top:2px">Propreté, voirie, éclairage</div></div><span style="color:#3b82f6;font-size:20px">›</span></div></div>'
+}
+};
+
+function openModal(type) {
+const modal = document.getElementById('modal');
+const title = document.getElementById('modalTitle');
+const body = document.getElementById('modalBody');
+const data = content[type];
+if (data) {
+title.textContent = data.title;
+body.innerHTML = data.html;
+modal.classList.add('active');
+}
+}
+
+function closeModal() {
+document.getElementById('modal').classList.remove('active');
+}
+
+function showSuccess(title, text) {
+const body = document.getElementById('modalBody');
+body.innerHTML = '<div class="success-box"><div class="success-icon">✓</div><div class="success-title">' + title + '</div><div class="success-text">' + text + '</div><button class="btn-primary" onclick="closeModal()">Retour à l\'accueil</button></div>';
+}
+
+function selectTime(btn) {
+document.querySelectorAll('[onclick^="selectTime"]').forEach(b => {
+b.style.borderColor = '#e5e7eb';
+b.style.background = 'white';
+b.style.color = 'inherit';
+b.style.fontWeight = 'normal';
+});
+btn.style.borderColor = '#1e3a8a';
+btn.style.background = '#eff6ff';
+btn.style.color = '#1e3a8a';
+btn.style.fontWeight = '600';
+}
+
+function switchTab(el, tab) {
+document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+el.classList.add('active');
+if (tab === 'profil') {
+alert('👤 PROFIL\n\n• Jean Dupont\n• Né le 15/03/1985\n• 123 Rue de la République\n• jean.dupont@email.com\n\nOptions:\n- Modifier mes informations\n- Changer le mot de passe\n- Gérer les notifications\n- Déconnexion');
+} else if (tab === 'messages') {
+alert('💬 MESSAGES\n\n💬 Mairie de [Commune]\n"Votre acte de naissance est prêt..."\nIl y a 2 heures\n\n💬 Service État Civil\n"Rappel: RDV demain 14h30"\nHier\n\n💬 Alertes mairie\n"Travaux rue principale"\nIl y a 2 jours');
+} else if (tab === 'services') {
+document.querySelector('.grid').scrollIntoView({ behavior: 'smooth' });
+}
+}
+
+function showDetail(type) {
+const details = {
+naissance: '👶 ACTE DE NAISSANCE #2024-0892\n\n✅ Status: Prêt au retrait\n📅 Date de demande: 15/03/2024\n🏛️ Commune: Paris\n\nVous pouvez retirer votre document à l\'accueil de la mairie sur présentation d\'une pièce d\'identité.',
+stationnement: '🚗 CARTE STATIONNEMENT\n\n⏳ Status: En cours de traitement\n📅 Date de demande: 10/03/2024\n🚗 Immatriculation: AB-123-CD\n\nDélai estimé: 5 jours ouvrés',
+passeport: '🛂 PASSEPORT BIOMÉTRIQUE\n\n📅 Status: Rendez-vous confirmé\n📅 Date: 22/03/2024 à 14h30\n🏛️ Bureau: État civil - 1er étage\n\n📋 Documents à apporter:\n• Ancien passeport\n• Photo d\'identité\n• Justificatif de domicile\n• Taxe: 86€'
+};
+alert(details[type]);
+}
+
+function showAlert() {
+alert('🚧 INFORMATION TRAVAUX\n\nRue de la République sera fermée à la circulation du 23 au 25 mars 2024 pour travaux de réfection.\n\n🔄 Déviation: Rue Victor Hugo → Avenue de la Gare\n\n🚶 Accès piéton maintenu.\n\nMerci de votre compréhension.');
+}
+
+window.onclick = function(event) {
+const modal = document.getElementById('modal');
+if (event.target === modal) closeModal();
+}
+</script>
+</body>
+</html>
